@@ -8,10 +8,11 @@ export default defineConfig({
     tailwindcss()
   ],
   server: {
+    host: '127.0.0.1',
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:4321',
+        target: 'http://127.0.0.1:4321',
         changeOrigin: true
       }
     }

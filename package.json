@@ -7,8 +7,10 @@
   "scripts": {
     "dev:server": "node server/index.js",
     "dev:client": "vite",
-    "dev": "vite",
+    "dev": "bash -c 'trap \"kill 0\" EXIT; node server/index.js & npx vite'",
     "build": "vite build",
+    "build:app": "./build-app.sh",
+    "check": "node --check server/index.js && node --check server/sysinfo.js && node --check server/categorizer.js && node --check server/cleanup.js && vite build",
     "start": "node server/index.js"
   },
   "keywords": [

@@ -1,32 +1,43 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-# Mac Memory & Storage Dashboard Launcher
+# Sante de mon Mac - Lanceur local macOS
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$DIR"
 
-echo "🍎 Démarrage du Mac Memory & Storage Dashboard..."
+PORT="${PORT:-4321}"
+export PORT
 
-# Verify node modules
+echo "--------------------------------------------------------"
+echo " Sante de mon Mac - Demarrage en cours..."
+echo " (Laissez cette petite fenetre ouverte pendant l'usage)"
+echo "--------------------------------------------------------"
+
 if [ ! -d "node_modules" ]; then
-  echo "📦 Installation des dépendances..."
+  echo "Premiere ouverture : preparation des fichiers..."
   npm install
 fi
 
-# Verify build
-if [ ! -d "dist" ]; then
-  echo "⚡ Construction de l'interface..."
+if [ ! -f "dist/index.html" ] || [ -n "$(find src index.html vite.config.js -newer dist/index.html 2>/dev/null)" ]; then
+  echo "Mise a jour de l'affichage..."
   npm run build
 fi
 
-PORT=4321
-export PORT
+# If already running in background, simply reopen the browser tab without error
+if nc -z 127.0.0.1 "${PORT}" >/dev/null 2>&1; then
+  echo "L'assistant est deja ouvert. Affichage dans votre navigateur..."
+  open "http://127.0.0.1:${PORT}"
+  exit 0
+fi
 
-# Open browser after 1 second in background
 (
-  sleep 1.2
-  echo "🌐 Ouverture du Dashboard dans votre navigateur..."
-  open "http://localhost:${PORT}"
+  for _ in $(seq 1 25); do
+    if nc -z 127.0.0.1 "${PORT}" >/dev/null 2>&1; then
+      open "http://127.0.0.1:${PORT}"
+      exit 0
+    fi
+    sleep 0.2
+  done
 ) &
 
-# Start backend server
-node server/index.js
+exec node server/index.js

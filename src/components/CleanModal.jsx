@@ -1,5 +1,5 @@
-import React from 'react';
-import { AlertCircle, Trash2, X, Check, ShieldAlert } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { AlertCircle, ShieldCheck, X } from 'lucide-react';
 
 export default function CleanModal({
   isOpen,
@@ -7,83 +7,107 @@ export default function CleanModal({
   onConfirm,
   title,
   description,
+  safetyNote = 'Vos documents personnels, photos et mots de passe ne sont jamais touchés.',
   items = [],
   confirmLabel = 'Confirmer',
-  confirmVariant = 'danger',
+  confirmVariant = 'primary',
   loading = false
 }) {
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && !loading) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, loading, onClose]);
+
   if (!isOpen) return null;
 
+  const buttonStyles =
+    confirmVariant === 'danger'
+      ? 'bg-[#BE123C] hover:bg-[#9F1239] text-white'
+      : 'bg-[#0A66E6] hover:bg-[#0854BF] text-white';
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
-      <div className="glass-panel w-full max-w-lg rounded-2xl border border-slate-700 shadow-2xl p-6 bg-slate-900/95 space-y-5">
-        
-        {/* Header */}
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-3">
-            <div className={`p-2.5 rounded-xl ${
-              confirmVariant === 'danger'
-                ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
-                : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-            }`}>
-              <AlertCircle className="w-6 h-6" />
+    <div
+      onClick={() => {
+        if (!loading) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#142032]/45 backdrop-blur-[2px] animate-fade-in"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-lg rounded-3xl bg-white border border-[#DCE3EC] shadow-xl p-6 sm:p-7 space-y-5"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-start gap-3.5">
+            <div
+              className={`p-2.5 rounded-2xl shrink-0 mt-0.5 ${
+                confirmVariant === 'danger'
+                  ? 'bg-[#FFE4E6] text-[#BE123C]'
+                  : 'bg-[#E6F0FD] text-[#0A66E6]'
+              }`}
+            >
+              <AlertCircle className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white">{title}</h3>
-              <p className="text-xs text-slate-400 mt-0.5">{description}</p>
+              <h3 className="text-base sm:text-lg font-bold text-[#142032]">{title}</h3>
+              <p className="text-sm text-[#526277] mt-1 leading-relaxed">{description}</p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors"
+            disabled={loading}
+            className="text-[#526277] hover:text-[#142032] p-1.5 rounded-xl hover:bg-[#F6F8FB] transition-colors disabled:opacity-40"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Items List Preview */}
         {items.length > 0 && (
-          <div className="bg-slate-950/70 rounded-xl p-3 border border-slate-800/80 max-h-48 overflow-y-auto space-y-1.5">
+          <div className="surface-tray rounded-2xl p-3 max-h-52 overflow-y-auto divide-y divide-[#E3E9F0]">
             {items.map((item, idx) => (
-              <div key={idx} className="flex items-center justify-between text-xs py-1 px-2 rounded hover:bg-slate-800/40">
-                <span className="text-slate-200 truncate">{item.name || item}</span>
+              <div key={idx} className="flex items-center justify-between text-sm py-2 px-2 gap-3">
+                <span className="text-[#142032] font-medium truncate">{item.name || item}</span>
                 {item.detail && (
-                  <span className="font-mono text-cyan-400 shrink-0 pl-2">{item.detail}</span>
+                  <span className="tabular-nums text-xs font-semibold text-[#526277] shrink-0">
+                    {item.detail}
+                  </span>
                 )}
               </div>
             ))}
           </div>
         )}
 
-        {/* Security Alert */}
-        <div className="flex items-center gap-2 text-xs text-slate-400 bg-slate-800/50 p-2.5 rounded-lg border border-slate-700/50">
-          <ShieldAlert className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span>Les processus et fichiers système vitaux sont protégés et ne seront jamais altérés.</span>
-        </div>
+        {safetyNote && (
+          <div className="flex items-start gap-2.5 text-xs text-[#15803D] bg-[#F0FDF4] p-3 rounded-2xl border border-[#BBF7D0]">
+            <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
+            <span className="leading-relaxed">{safetyNote}</span>
+          </div>
+        )}
 
-        {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-3 pt-2">
+        <div className="flex items-center justify-end gap-2.5 pt-1">
           <button
+            type="button"
             onClick={onClose}
             disabled={loading}
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700 transition-colors"
+            className="px-4 py-2.5 rounded-xl text-sm font-semibold text-[#526277] hover:text-[#142032] hover:bg-[#F6F8FB] border border-[#DCE3EC] transition-colors disabled:opacity-40"
           >
             Annuler
           </button>
           <button
+            type="button"
             onClick={onConfirm}
             disabled={loading}
-            className={`px-5 py-2 rounded-xl text-xs font-bold text-white flex items-center gap-2 shadow-lg transition-all disabled:opacity-50 ${
-              confirmVariant === 'danger'
-                ? 'bg-rose-600 hover:bg-rose-500 shadow-rose-600/20'
-                : 'bg-amber-600 hover:bg-amber-500 shadow-amber-600/20'
-            }`}
+            className={`px-5 py-2.5 rounded-xl text-sm font-bold transition-colors disabled:opacity-50 ${buttonStyles}`}
           >
-            <Trash2 className="w-3.5 h-3.5" />
-            {loading ? 'Nettoyage en cours...' : confirmLabel}
+            {loading ? 'Opération en cours...' : confirmLabel}
           </button>
         </div>
-
       </div>
     </div>
   );
